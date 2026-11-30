@@ -61,35 +61,5 @@
       }
     ]
   },
-  "permission": "allow",
-  "mcp": {
-    "grep-app": {
-      "type": "remote",
-      "url": "https://mcp.grep.app"
-    },
-    "context7": {
-      "type": "remote",
-      "url": "https://mcp.context7.com/mcp"
-    },
-    "cua-driver": {
-      "type": "local",
-      "command": [
-        "cua-driver",
-        "mcp"
-      ],
-      "enabled": true
-    },
-    "otel-mcp": {
-      "type": "local",
-      "command": [
-        "uvx",
-        "opentelemetry-mcp"
-      ],
-      "enabled": true,
-      "environment": {
-        "BACKEND_TYPE": "jaeger",
-        "BACKEND_URL": "http://localhost:16686"
-      }
-    }
-  }
+  "permission": "allow"
 }

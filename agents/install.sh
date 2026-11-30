@@ -156,9 +156,24 @@ SRC="$DOTFILES/$PKG/mcp/servers.json"
 if [ ! -f "$SRC" ]; then
   log "no mcp/servers.json — skipping"
 else
-  # 5a. opencode -> .mcp in the repo opencode.json (live via stow symlink)
-  OC="$DOTFILES/$PKG/.config/opencode/opencode.json"
-  jq --slurpfile src "$SRC" '
+  # A stdio server is installed only where its command resolves on PATH.
+  SERVERS="$(mktemp)"
+  trap 'rm -f "$SERVERS"' EXIT
+  missing=()
+  while IFS=$'\t' read -r name cmd; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+      missing+=("$name")
+      log "skipped $name: $cmd not found on PATH"
+    fi
+  done < <(jq -r '.mcpServers | to_entries[] | select(.value.command) | "\(.key)\t\(.value.command)"' "$SRC")
+  jq '.mcpServers |= with_entries(select(.key as $k | $ARGS.positional | index($k) | not))' \
+    "$SRC" --args ${missing[@]+"${missing[@]}"} >"$SERVERS"
+
+  # 5a. opencode -> .mcp in ~/.config/opencode/opencode.jsonc, which OpenCode
+  # merges over the tracked opencode.json. Per machine, so kept out of the repo.
+  OC="$HOME/.config/opencode/opencode.jsonc"
+  [ -f "$OC" ] || printf '{}\n' >"$OC"
+  jq --slurpfile src "$SERVERS" '
     def fixenv: gsub("\\$\\{(?<v>[A-Za-z_][A-Za-z0-9_]*)\\}"; "{env:\(.v)}");
     def fixval: if type=="string" then fixenv else . end;
     .mcp = ($src[0].mcpServers | with_entries(
@@ -171,19 +186,19 @@ else
            + (if ((.env//{})|length)>0 then {environment:(.env|map_values(fixval))} else {} end)
       end)))
   ' "$OC" >"$OC.tmp" && mv "$OC.tmp" "$OC"
-  log "opencode: $(jq '.mcp|length' "$OC") servers -> opencode.json"
+  log "opencode: $(jq '.mcp|length' "$OC") servers -> ~/.config/opencode/opencode.jsonc"
 
   # 5b. claude -> surgical .mcpServers merge into ~/.claude.json (stateful file!)
   CJ="$HOME/.claude.json"
   if [ -f "$CJ" ]; then
     cp "$CJ" "$CJ.agents-bak"
-    jq --slurpfile src "$SRC" '
-      .mcpServers = ($src[0].mcpServers | with_entries(
+    jq --slurpfile src "$SERVERS" '
+      .mcpServers =($src[0].mcpServers | with_entries(
         select((.value.clients // ["opencode", "claude", "codex"]) | index("claude")) |
         .value |= del(.clients)))
     ' "$CJ" >"$CJ.tmp" && mv "$CJ.tmp" "$CJ"
   else
-    jq -n --slurpfile src "$SRC" '{mcpServers: ($src[0].mcpServers | with_entries(
+    jq -n --slurpfile src "$SERVERS" '{mcpServers:($src[0].mcpServers | with_entries(
       select((.value.clients // ["opencode", "claude", "codex"]) | index("claude")) |
       .value |= del(.clients)))}' >"$CJ"
   fi
@@ -222,7 +237,7 @@ else
            (if (($v.env//{})|length)>0 then "env = { " + ([$v.env|to_entries[]|"\(.key) = \"\(.value|esc)\""]|join(", ")) + " }" else empty end)
       end ),
     ""
-  ' "$SRC")
+  ' "$SERVERS")
   printf '%s\n\n%s\n%s\n%s\n' "$(cat "$CC.tmp")" "$BEGIN" "$block" "$END" >"$CC"
   rm -f "$CC.tmp"
   log "codex: $(printf '%s\n' "$block" | grep -c '^\[mcp_servers\.' || true) servers -> ~/.codex/config.toml block"

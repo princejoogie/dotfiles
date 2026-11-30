@@ -36,9 +36,13 @@ upstream files, including `unslop`'s automatic use.
 Edit `mcp/servers.json` (neutral `mcpServers` shape), then run `install.sh`. It
 renders the per-tool formats:
 
-- opencode → `.mcp` in `.config/opencode/opencode.json`
+- opencode → `.mcp` in `~/.config/opencode/opencode.jsonc`
 - Claude   → `.mcpServers` in `~/.claude.json`
 - Codex    → `[mcp_servers.*]` block in `~/.codex/config.toml`
+
+A stdio server is installed only on machines where its `command` is on `PATH`;
+the installer logs each one it skips. After installing a command, rerun
+`install.sh`.
 
 Use `clientAliases.<client>.<server>` in `mcp/servers.json` when a client has a
 conflicting built-in server name.
