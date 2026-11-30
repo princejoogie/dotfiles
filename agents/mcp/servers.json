@@ -22,6 +22,16 @@
         "BACKEND_TYPE": "jaeger",
         "BACKEND_URL": "http://localhost:16686"
       }
+    },
+    "filmcraft": {
+      "type": "stdio",
+      "command": "filmcraft-cli",
+      "args": ["mcp"]
+    },
+    "lightcraft": {
+      "type": "stdio",
+      "command": "lightcraft-cli",
+      "args": ["mcp"]
     }
   }
 }
