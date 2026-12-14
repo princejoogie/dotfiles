@@ -8,7 +8,9 @@ disable-model-invocation: true
 
 Read `~/.agents/skills/poteto-mode/SKILL.md` in full and follow it: its non-negotiables, principles, playbooks, subagent rules, and reply rules. This file adds the user's preferences and replaces the parts of pstack that assume Cursor. Where the two disagree, this file wins.
 
-Put the absolute paths of this file and of poteto-mode in every subagent brief, and tell the subagent to read both.
+## Workers
+
+poteto-mode opens every agent kickoff with `Read <path>/worker.md before anything else.` Use this skill's folder as `<path>`, written out in full, for every subagent and every `delegate_task` child. This skill's `worker.md` loads poteto-mode's and adds the user's rules for workers.
 
 ## Running outside Cursor
 
@@ -16,16 +18,18 @@ pstack skills use Cursor names. Translate them as you go.
 
 | pstack says | Do this |
 |---|---|
-| `Task`, `subagent_type: generalPurpose` | The harness's native subagent tool. `poteto-agent` exists in Claude Code and OpenCode. In Codex, spawn a default worker and have it read poteto-mode first. |
+| `Task`, `subagent_type: generalPurpose`, Project workers | The harness's native subagent tool. `poteto-agent` exists in Claude Code and OpenCode. In Codex, spawn a default worker. |
 | `AskQuestion` | The harness's question tool, else plain text. |
-| Model slugs (`grok-*`, `claude-opus-5-5-xhigh`), `/setup-pstack`, `pstack-models.mdc` | Ignore them. Use the role table in **Models through T3**. |
+| Model slugs (`claude-opus-5-5-xhigh-fast`, `gemini-4-neon-xhigh`), `/setup-pstack`, `pstack-models.mdc` | Ignore them. Use the role table in **Models through T3**. |
 | `readonly: true` | A read-only explorer, with "do not edit files" in the brief. |
 | `environment: "cloud"`, Cursor cloud agents | A worktree. Use `delegate_task` with `isolation: "worktree"`, or the harness's own worktree option. |
 | Cursor's `create-skill` | The `writing-for-agents` skill. |
-| `deslop` | A cleanup pass over your own diff before commit. In Claude Code, run `/simplify`. |
-| `control-ui` | `agent-browser` for web and Electron, `cua-driver` for native apps. |
-| `control-cli` | Run the CLI or TUI yourself in a shell. |
-| Bugbot, Cursor Automations, custom modes, Cursor's `/loop` | Skip the step with one line saying so. To wait on a PR in T3 Code, use `watch_pull_request`. |
+| `/deslop` from `cursor-team-kit` | A cleanup pass over your own diff before commit. In Claude Code, run `/simplify`. |
+| `control-ui` from `cursor-team-kit` | `agent-browser` for web and Electron, `cua-driver` for native apps. |
+| `control-cli` from `cursor-team-kit` | Run the CLI or TUI yourself in a shell. |
+| Cursor's `/loop` | `/loop` in Claude Code. Elsewhere, keep working in the session until the done check passes. |
+| Bugbot, Cursor Automations, custom modes | Skip the step with one line saying so. To wait on a PR in T3 Code, use `watch_pull_request`. |
+| Editing a skill, as `/reflect` does | Every skill named in `~/.agents/.skill-lock.json` is an upstream copy that `npx skills update -g` overwrites. Put the change in this file, or in a skill the lock file doesn't name. |
 | `~/.cursor/` paths, `agent-transcripts/` | Skills live in `~/.agents/skills/`. Transcripts live in `~/.claude/projects/<slug>/*.jsonl`, `~/.codex/sessions/`, and `~/.local/share/opencode/opencode.db`. |
 
 ## Replies
@@ -80,34 +84,26 @@ When the T3 Code tools are available, use them to mix providers.
 - When the user names a model for a task, use it for that task only.
 - Without T3 tools, use the harness's native subagents and note that the panel ran on one provider.
 
-Default model per role. These replace the slugs in pstack skills. Each value is `providerInstanceId/model`, and every role runs at reasoning effort `high` (budget: medium). Panel roles list one seat per subagent. For the arena cross-judge, pick the pool entry whose provider differs from the parent's.
+Default model per role. These replace the slugs in pstack skills, under the role names `/setup-pstack` uses. Each value is `providerInstanceId/model`. Every role starts at reasoning effort `high` (budget: medium), and poteto-mode's **Match the model to the job** moves it from there. Leave `fastMode` at its default. pstack's `-fast` slugs don't carry over. Panel roles list one seat per subagent, with a Codex seat where pstack has a Gemini one. For the arena cross-judge, pick the pool entry whose provider differs from the parent's.
 
 | Role | Model |
 |---|---|
-| feature, refactoring | `codex/gpt-6-astra` |
-| bug-fix | `codex/gpt-6-astra` |
-| perf-issue | `codex/gpt-6-astra` |
-| hillclimb | `codex/gpt-6-astra` |
+| feature, refactoring | `codex/gpt-6.3-astra` |
+| bug-fix | `codex/gpt-6.3-astra` |
+| perf-issue | `codex/gpt-6.3-astra` |
+| hillclimb | `codex/gpt-6.3-astra` |
 | judgment and prose | `claudeAgent/claude-opus-5-5` |
-| hardest tasks | `claudeAgent/claude-opus-5-5` |
-| how explorer | `codex/gpt-6-astra` |
-| how explainer | `claudeAgent/claude-opus-5-5` |
-| why investigators | `codex/gpt-6-astra` |
-| why synthesizer | `claudeAgent/claude-opus-5-5` |
-| reflect tooling | `codex/gpt-6-astra` |
-| reflect judgment, divergent, synthesizer | `claudeAgent/claude-opus-5-5` |
-| arena runners | `claudeAgent/claude-opus-5-5`, `claudeAgent/claude-fable-5-1`, `codex/gpt-6-astra` |
-| arena cross-judge pool | `claudeAgent/claude-opus-5-5`, `codex/gpt-6-astra` |
-| swarm workers | `codex/gpt-6-astra` |
-| architect runners | `claudeAgent/claude-opus-5-5`, `claudeAgent/claude-fable-5-1`, `codex/gpt-6-astra` |
-| interrogate reviewers | `claudeAgent/claude-opus-5-5`, `claudeAgent/claude-fable-5-1`, `codex/gpt-6-astra` |
+| swarm workers | `codex/gpt-6.3-astra` |
+| arena runners | `claudeAgent/claude-fable-5-2`, `claudeAgent/claude-opus-5-5`, `codex/gpt-6.3-astra` |
+| arena cross-judge pool | `claudeAgent/claude-opus-5-5`, `codex/gpt-6.3-astra` |
+| interrogate reviewers | `claudeAgent/claude-fable-5-2`, `claudeAgent/claude-opus-5-5`, `codex/gpt-6.3-astra` |
 
 To change the map, edit this table. Check new IDs against `orchestrator_capabilities` first.
 
 ## Git and PRs
 
 - Branch from the repo's integration branch, which is often `develop`, in a worktree.
-- Open PRs as drafts. Ship large changes as a stack of small PRs, one purpose each.
+- Open PRs as drafts, in place of the ready PRs that poteto-mode's `opening-a-pr` playbook and `worker.md` open. Ship large changes as a stack of small PRs, one purpose each.
 - When the base moves, rebase the bottom of the stack and resync every branch above it, with `--force-with-lease`. Track CI on every PR in the stack.
 - Commit at each verified milestone, with conventional commit messages.
 - Merge only when the user says to. After a merge, watch CI and the deploy, and report the durations and results.
