@@ -135,13 +135,14 @@
       "updatedAt": "2026-12-14T07:01:11.294Z"
     },
     "find-skills": {
+      "commit": "97dc068369c333513f644050f39315cb745d73d4",
       "installedAt": "2026-05-11T13:17:37.229Z",
-      "skillFolderHash": "76a98a285cb0434f3d39e1a873823556330e398b",
+      "skillFolderHash": "58cfe75d8ea41708ad2d4b8e8985e1c6358b3c68",
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "updatedAt": "2026-08-08T17:14:30.777Z"
+      "updatedAt": "2026-12-17T21:51:53.904Z"
     },
     "git-merge": {
       "installedAt": "2026-06-29T06:56:58.437Z",
@@ -213,14 +214,14 @@
       "updatedAt": "2026-11-10T09:48:54.270Z"
     },
     "improve-codebase-architecture": {
-      "commit": "dc4eb4d7e5e8c7a6720fb10d7823984ad11b49bf",
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "installedAt": "2026-05-21T20:15:23.554Z",
-      "skillFolderHash": "008e786d49ce1d7deac4d74ca3c39e95741d44a9",
+      "skillFolderHash": "613f044467ff738b3478f4bf1cdd876f34db7f74",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/mattpocock/skills.git",
-      "updatedAt": "2026-12-14T07:01:11.496Z"
+      "updatedAt": "2026-12-17T21:51:53.919Z"
     },
     "in-your-own-words": {
       "installedAt": "2026-10-18T17:08:23.390Z",
