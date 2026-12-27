@@ -20,7 +20,7 @@ pstack skills use Cursor names. Translate them as you go.
 |---|---|
 | `Task`, `subagent_type: generalPurpose`, Project workers | The harness's native subagent tool. `poteto-agent` exists in Claude Code and OpenCode. In Codex, spawn a default worker. |
 | `AskQuestion` | The harness's question tool, else plain text. |
-| Model slugs (`claude-opus-5-5-xhigh-fast`, `gemini-4-neon-xhigh`), `/setup-pstack`, `pstack-models.mdc` | Ignore them. Use the role table in **Models through T3**. |
+| Cursor model slugs, `/setup-pstack`, `pstack-models.mdc` | Ignore them. Use the role table in **Models through T3**. |
 | `readonly: true` | A read-only explorer, with "do not edit files" in the brief. |
 | `environment: "cloud"`, Cursor cloud agents | A worktree. Use `delegate_task` with `isolation: "worktree"`, or the harness's own worktree option. |
 | Cursor's `create-skill` | The `writing-for-agents` skill. |
@@ -84,7 +84,9 @@ When the T3 Code tools are available, use them to mix providers.
 - When the user names a model for a task, use it for that task only.
 - Without T3 tools, use the harness's native subagents and note that the panel ran on one provider.
 
-Default model per role. These replace the slugs in pstack skills, under the role names `/setup-pstack` uses. Each value is `providerInstanceId/model`. Every role starts at reasoning effort `high` (budget: medium), and poteto-mode's **Match the model to the job** moves it from there. Leave `fastMode` at its default. pstack's `-fast` slugs don't carry over. Panel roles list one seat per subagent, with a Codex seat where pstack has a Gemini one. For the arena cross-judge, pick the pool entry whose provider differs from the parent's.
+Use the table below in place of pstack's model slugs. Split each `providerInstanceId/model` into `target.providerInstanceId` and `target.model`. Set `target.options.reasoningEffort` for Codex and `target.options.effort` for Claude. Leave speed settings at their defaults.
+
+Start every role at `high` (medium budget). Keep panels at `high` and adjust other roles per poteto-mode's **Match the model to the job**. Run one subagent per listed model for arena runners and interrogate reviewers. Choose one arena cross-judge whose provider differs from the parent's.
 
 | Role | Model |
 |---|---|
@@ -92,11 +94,11 @@ Default model per role. These replace the slugs in pstack skills, under the role
 | bug-fix | `codex/gpt-6.3-astra` |
 | perf-issue | `codex/gpt-6.3-astra` |
 | hillclimb | `codex/gpt-6.3-astra` |
-| judgment and prose | `claudeAgent/claude-opus-5-5` |
+| judgment and prose | `claudeAgent/claude-opus-5-6` |
 | swarm workers | `codex/gpt-6.3-astra` |
-| arena runners | `claudeAgent/claude-fable-5-2`, `claudeAgent/claude-opus-5-5`, `codex/gpt-6.3-astra` |
-| arena cross-judge pool | `claudeAgent/claude-opus-5-5`, `codex/gpt-6.3-astra` |
-| interrogate reviewers | `claudeAgent/claude-fable-5-2`, `claudeAgent/claude-opus-5-5`, `codex/gpt-6.3-astra` |
+| arena runners | `claudeAgent/claude-fable-5-2`, `claudeAgent/claude-opus-5-6`, `codex/gpt-6.3-astra` |
+| arena cross-judge pool | `claudeAgent/claude-opus-5-6`, `codex/gpt-6.3-astra` |
+| interrogate reviewers | `claudeAgent/claude-fable-5-2`, `claudeAgent/claude-opus-5-6`, `codex/gpt-6.3-astra` |
 
 To change the map, edit this table. Check new IDs against `orchestrator_capabilities` first.
 
